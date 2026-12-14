@@ -107,7 +107,7 @@ function Debugger({ chart, classSelector }) {
 }
 
 export function FlowchartSimulator({ presentation }) {
-  const { data, setData, error, retry } = useLessons('flowcharts')
+  const { data, append, browserStorage, error, retry } = useLessons('flowcharts')
   const [chosen, setChosen] = useState(null)
   const [creating, setCreating] = useState(false)
   if (!data) return <Loading error={error} retry={retry} />
@@ -119,7 +119,7 @@ export function FlowchartSimulator({ presentation }) {
   )
 
   function add(created) {
-    setData([...data, created])
+    append(created)
     setChosen(created.id)
     setCreating(false)
   }
@@ -136,7 +136,7 @@ export function FlowchartSimulator({ presentation }) {
         </div>
       </>}
       <Debugger key={chart.id} chart={chart} classSelector={presentation && selector} />
-      {creating && <ExerciseForm close={() => setCreating(false)} add={add} />}
+      {creating && <ExerciseForm close={() => setCreating(false)} add={add} browserStorage={browserStorage} />}
     </div>
   )
 }

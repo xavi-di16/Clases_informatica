@@ -28,7 +28,7 @@ const modules = {
     guide: [
       ['Prepará las entradas', 'Elegí un ejemplo y ajustá sus datos. Si cambiás una entrada, el recorrido vuelve al inicio.'],
       ['Seguí el recorrido', 'Avanzá paso a paso o reproducí el algoritmo. Cada bloque se corresponde con una línea de pseudocódigo. El verde indica Sí y el rojo indica No.'],
-      ['Creá un ejercicio', 'Definí una variable, una comparación numérica y un mensaje para cada resultado. Los ejemplos se guardan en este servidor.'],
+      ['Creá un ejercicio', 'Definí una variable, una comparación numérica y un mensaje para cada resultado. Al guardarlo, aparecerá en el selector de ejemplos.'],
     ],
   },
   puente: {

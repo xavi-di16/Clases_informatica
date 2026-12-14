@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Save } from 'lucide-react'
 import { Modal } from '../ui'
-import { request } from '../api'
+import { saveExercise } from '../api'
 import { comparisons } from './examples'
 
-export function ExerciseForm({ close, add }) {
+export function ExerciseForm({ close, add, browserStorage }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function submit(event) {
@@ -15,9 +15,7 @@ export function ExerciseForm({ close, add }) {
     setBusy(true)
     setError('')
     try {
-      const chart = await request('flowcharts', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(exercise),
-      })
+      const chart = await saveExercise(exercise)
       add(chart)
     } catch (err) {
       setError(err.message)
@@ -45,6 +43,7 @@ export function ExerciseForm({ close, add }) {
         </div>
         <label>Mensaje si se cumple<input name="yes" placeholder="Aprobado" maxLength={32} required /></label>
         <label>Mensaje si no se cumple<input name="no" placeholder="A recuperar" maxLength={32} required /></label>
+        {browserStorage && <p>El ejercicio se guardará solo en este navegador y en este sitio.</p>}
         {error && <p role="alert" className="error">{error}</p>}
         <button disabled={busy} className="btn primary"><Save />{busy ? 'Guardando…' : 'Guardar ejercicio'}</button>
       </form>

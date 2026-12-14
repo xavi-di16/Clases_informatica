@@ -3,3 +3,5 @@ dist/
 server/storage/
 *.log
 .env
+.vercel/
+.env*.local
