@@ -13,21 +13,33 @@ export function initialValues(chart) {
   return { value: String(chart.initial) }
 }
 
-const node = (shape, label, line, x, y, width, height) => ({ shape, label, line, x, y, width, height })
+export const node = (shape, label, line, x, y, width, height) => ({ shape, label, line, x, y, width, height })
 const end = (label, line, y, x = 300) => node('oval', label, line, x, y, 130, 40)
 const decision = (label, line, y, x = 300) => node('diamond', label, line, x, y, 250, 82)
 const process = (label, line, x, y) => node('rect', label, line, x, y, 190, 44)
 const io = (label, line, x, y, width = 250) => node('io', label, line, x, y, width, 52)
-const edge = (from, to, path, answer, x, y) => ({ from, to, path, answer, x, y })
-const step = (id, status, answer) => ({ id, status, answer })
+export const edge = (from, to, path, answer, x, y) => ({ from, to, path, answer, x, y })
+const step = (id, status, memory, answer) => ({ id, status, memory, answer })
 
 function comparison(chart, { value }) {
   const { variable, operator, threshold, yes, no } = chart
   const { test, symbol } = comparisons[operator]
   const condition = `${variable} ${symbol} ${threshold}`
   const answer = test(Number(value), threshold)
+  const open = chart.type === 'open-branch'
+  const memory = { [variable]: Number(value) }
   const state = `${variable} = ${value}`
   const result = answer ? yes : no
+  const trace = [
+    step('start', 'Esperando la entrada', { [variable]: null }),
+    step('read', state, memory),
+    step('compare', state + ' → ' + (answer ? 'Sí' : 'No'), memory, answer),
+  ]
+  if (open && !answer) {
+    trace.push(step('no', 'El recorrido se detuvo. Conectá la rama «No» a una acción o a Fin.', memory))
+  } else {
+    trace.push(step(answer ? 'yes' : 'no', result, memory), step('finish', result, memory))
+  }
   return {
     height: 440,
     nodes: {
@@ -35,7 +47,7 @@ function comparison(chart, { value }) {
       read: io('Leer ' + variable, 1, 300, 104),
       compare: decision('¿' + condition + '?', 2, 203),
       yes: io(yes, 3, 140, 306),
-      no: io(no, 5, 460, 306),
+      no: open ? node('gap', 'Rama abierta', 5, 460, 306, 0, 0) : io(no, 5, 460, 306),
       finish: end('Fin', 7, 411),
     },
     edges: [
@@ -44,19 +56,19 @@ function comparison(chart, { value }) {
       edge('compare', 'yes', 'M175 203H140V280', true, 117, 237),
       edge('compare', 'no', 'M425 203H460V280', false, 485, 237),
       edge('yes', 'finish', 'M140 332V361H300V391'),
-      edge('no', 'finish', 'M460 332V361H300V391'),
+      ...(open ? [] : [edge('no', 'finish', 'M460 332V361H300V391')]),
     ],
     code: ['Inicio', '  Leer ' + variable, '  Si ' + condition + ' entonces',
-      '    Mostrar ' + JSON.stringify(yes), '  Si no', '    Mostrar ' + JSON.stringify(no), '  Fin si', 'Fin'],
-    trace: [
-      step('start', 'Esperando la entrada'), step('read', state),
-      step('compare', state + ' → ' + (answer ? 'Sí' : 'No'), answer),
-      step(answer ? 'yes' : 'no', result), step('finish', result),
-    ],
+      '    Mostrar ' + JSON.stringify(yes), '  Si no',
+      open ? '    [Falta la conexión]' : '    Mostrar ' + JSON.stringify(no), '  Fin si', 'Fin'],
+    trace,
   }
 }
 
 function weather({ cold, rain }) {
+  const initial = { haceFrío: null, llueve: null }
+  const first = { ...initial, haceFrío: cold }
+  const both = { ...first, llueve: rain }
   const result = cold
     ? (rain ? 'Llevá abrigo y paraguas.' : 'Llevá solo abrigo.')
     : (rain ? 'Llevá solo paraguas.' : 'Podés salir sin abrigo ni paraguas.')
@@ -82,32 +94,39 @@ function weather({ cold, rain }) {
     code: ['Inicio', '  Si haceFrío entonces', '    Tomar abrigo', '  Fin si',
       '  Si llueve entonces', '    Tomar paraguas', '  Fin si', 'Fin'],
     trace: [
-      step('start', 'Preparando la salida'),
-      step('cold', cold ? 'Hace frío' : 'No hace frío', cold),
-      ...(cold ? [step('coat', 'Llevás abrigo')] : []),
-      step('rain', rain ? 'Está lloviendo' : 'No llueve', rain),
-      ...(rain ? [step('umbrella', 'Llevás paraguas')] : []),
-      step('finish', result),
+      step('start', 'Preparando la salida', initial),
+      step('cold', cold ? 'Hace frío' : 'No hace frío', first, cold),
+      ...(cold ? [step('coat', 'Llevás abrigo', first)] : []),
+      step('rain', rain ? 'Está lloviendo' : 'No llueve', both, rain),
+      ...(rain ? [step('umbrella', 'Llevás paraguas', both)] : []),
+      step('finish', result, both),
     ],
   }
 }
 
 function password(chart, { attempts }) {
-  const trace = [step('start', 'Inicio de la validación'), step('init', 'intentos = 0')]
+  const trace = [
+    step('start', 'Inicio de la validación', { intentos: null, clave: null }),
+    step('init', 'intentos = 0', { intentos: 0, clave: null }),
+  ]
   for (let i = 0; i < 3; i++) {
     const valid = attempts[i] === chart.password
-    const count = 'intentos = ' + (i + 1)
+    const read = { intentos: i, clave: attempts[i] }
+    const updated = { ...read, intentos: i + 1 }
+    const count = 'intentos = ' + updated.intentos
     trace.push(
-      step('read', 'clave = ' + JSON.stringify(attempts[i])),
-      step('increment', count),
-      step('valid', valid ? 'Clave correcta' : 'Clave incorrecta', valid),
+      step('read', 'clave = ' + JSON.stringify(read.clave), read),
+      step('increment', count, updated),
+      step('valid', valid ? 'Clave correcta' : 'Clave incorrecta', updated, valid),
     )
     if (valid) {
-      trace.push(step('allow', 'Acceso permitido'), step('finish', 'Acceso permitido · ' + count))
+      trace.push(step('allow', 'Acceso permitido', updated), step('finish', 'Acceso permitido · ' + count, updated))
       break
     }
-    trace.push(step('retry', count, i < 2))
-    if (i === 2) trace.push(step('deny', 'Acceso bloqueado'), step('finish', 'Acceso bloqueado · ' + count))
+    trace.push(step('retry', count, updated, updated.intentos < 3))
+    if (updated.intentos === 3) {
+      trace.push(step('deny', 'Acceso bloqueado', updated), step('finish', 'Acceso bloqueado · ' + count, updated))
+    }
   }
   return {
     height: 604,

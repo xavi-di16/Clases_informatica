@@ -1,0 +1,103 @@
+.alarm-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--gap);
+}
+.alarm-heading, .alarm-board { border: 1px solid var(--border); }
+.alarm-heading { background: var(--panel); border-radius: 17px 17px 0 0; gap: 10px; }
+.alarm-board { border-top: 0; border-radius: 0 0 17px 17px; padding: 12px 6px; }
+.alarm-board .diagram { width: min(100%, 610px); }
+.alarm-choices { display: flex; padding: 3px; border-radius: 10px; background: #0a1120; }
+.alarm-choices button {
+  white-space: nowrap;
+  padding: 6px 12px;
+  font-size: .82em;
+  font-weight: 550;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: var(--muted);
+}
+.alarm-choices button:hover { color: #fff; }
+.alarm-choices [aria-pressed="true"] {
+  background: #0a2b3d;
+  border-color: #17617a;
+  color: var(--cyan);
+}
+.alarm-inspector {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+}
+.alarm-progress { flex: 1; padding: 16px 24px; }
+.alarm-progress table { width: 100%; text-align: center; }
+.alarm-progress th { color: var(--muted); font-size: .85em; font-weight: 550; }
+.alarm-progress td { padding-block: 10px 17px; color: var(--muted); }
+.alarm-progress td span { animation: correct .25s ease-out; }
+.alarm-progress [role="status"] { border-top: 1px solid var(--border); padding-top: 18px; }
+.alarm-step { display: flex; align-items: center; gap: 12px; }
+.alarm-step span {
+  white-space: nowrap;
+  color: var(--cyan);
+  font-size: .8em;
+  font-weight: 600;
+  padding: 4px 10px;
+  background: #0a2b3d;
+  border-radius: 6px;
+}
+.alarm-step h3 { font-size: 1.08em; }
+.alarm-operation {
+  background: #0a1220;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-block: 15px 11px;
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--cyan);
+}
+.alarm-operation code { font-size: 1.06em; white-space: pre-wrap; }
+.alarm-operation strong { color: var(--bit); animation: correct .3s ease-out; }
+.alarm-progress p { color: #bdcce0; font-size: .93em; }
+.alarm-controls {
+  display: flex;
+  gap: 12px;
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+  justify-content: center;
+}
+.presentation .alarm-board .diagram { width: min(100%, max(465px, calc((100dvh - 353px) * 1.44))); }
+@media (max-width: 1000px), (max-height: 815px) {
+  .alarm-heading, .alarm-inspector .panel-heading { min-height: 55px; padding-inline: 14px; }
+  .alarm-progress { padding: 12px 16px; }
+  .alarm-progress td { padding-block: 8px 12px; }
+  .alarm-progress [role="status"] { padding-top: 12px; }
+  .alarm-operation { margin-block: 10px; padding: 10px 12px; }
+  .alarm-controls { gap: 8px; padding-block: 12px; }
+  .alarm-board { padding-block: 8px; }
+}
+@media (max-width: 1000px) {
+  .alarm-flow { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
+  .alarm-choices button { padding-inline: 7px; }
+  .alarm-flow h2 { font-size: 1em; gap: 6px; }
+  .alarm-controls .btn { gap: 5px; padding-inline: 9px; }
+}
+@media (max-width: 800px) {
+  .alarm-flow { grid-template-columns: 1fr; }
+  .alarm-inspector { grid-area: auto; margin-top: var(--gap); }
+  .alarm-board .diagram { width: min(100%, 500px); }
+}
+@media (max-width: 460px) {
+  .alarm-heading, .alarm-inspector .panel-heading { font-size: .9rem; padding-inline: 10px; }
+  .alarm-heading h2 svg { display: none; }
+  .alarm-choices button { padding-inline: 6px; }
+  .alarm-controls .btn { padding-inline: 8px; font-size: .8rem; }
+  .alarm-step h3 { font-size: .95em; }
+}
+@media (max-width: 365px) {
+  .alarm-heading { flex-direction: column; gap: 4px; padding: 8px; }
+  .alarm-inspector h2 svg { display: none; }
+  .alarm-operation code { font-size: .92em; }
+}

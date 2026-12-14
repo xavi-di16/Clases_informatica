@@ -1,62 +1,94 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CircuitBoard, Workflow, Presentation, X, Waypoints, BookOpen } from 'lucide-react'
+import { CircuitBoard, Workflow, Presentation, X, Waypoints, BookOpen, GraduationCap, CircleHelp, Share2, Route } from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/space-grotesk/index.css'
 import './style.css'
+import './teaching.css'
 import { LogicGateLab } from './gates/LogicGateLab'
 import { FlowchartSimulator } from './flow/FlowchartSimulator'
 import { BridgeView } from './BridgeView'
-import { Modal } from './ui'
+import { Review } from './review/Review'
+import { PracticeHome, PracticeTask, SharePractice, useProgress } from './Practice'
+import { LessonGuide } from './LessonGuide'
 
 const modules = {
   compuertas: {
-    name: 'Compuertas', title: 'Compuertas lógicas',
+    name: 'Compuertas', title: 'Compuertas lógicas', icon: CircuitBoard,
     subtitle: 'Elegí una compuerta y cambiá las entradas para ver cómo responde la salida.',
-    icon: CircuitBoard, view: LogicGateLab,
-    guide: [
-      ['Elegí una compuerta', 'Cada símbolo representa una regla diferente. Pasá el cursor sobre él para leer cómo funciona.'],
-      ['Cambiá las entradas', 'Tocá A o B para alternar entre 0 (falso) y 1 (verdadero). El LED se enciende cuando la salida Y vale 1.'],
-      ['Leé la tabla', 'La fila resaltada muestra la combinación actual. También podés elegir otra fila para probarla en el circuito.'],
-      ['Resolvé los desafíos', 'Cada compuerta tiene un reto. La respuesta se comprueba al instante. En modo clase usá las flechas para recorrer las combinaciones.'],
-    ],
   },
   diagramas: {
-    name: 'Diagramas de flujo', title: 'Diagramas de flujo',
-    subtitle: 'Seguí la ejecución de un algoritmo y descubrí cómo se toman las decisiones.',
-    icon: Workflow, view: FlowchartSimulator,
-    guide: [
-      ['Prepará las entradas', 'Elegí un ejemplo y ajustá sus datos. Si cambiás una entrada, el recorrido vuelve al inicio.'],
-      ['Seguí el recorrido', 'Avanzá paso a paso o reproducí el algoritmo. Cada bloque se corresponde con una línea de pseudocódigo. El verde indica Sí y el rojo indica No.'],
-      ['Creá un ejercicio', 'Definí una variable, una comparación numérica y un mensaje para cada resultado. Al guardarlo, aparecerá en el selector de ejemplos.'],
-    ],
+    name: 'Diagramas de flujo', title: 'Diagramas de flujo', icon: Workflow,
+    subtitle: 'Seguí la ejecución del algoritmo y observá los cambios en la memoria.',
   },
   puente: {
-    name: 'El Puente', title: 'El Puente',
-    subtitle: 'Compará una decisión en un diagrama de flujo con su circuito lógico equivalente.',
-    icon: Waypoints, view: BridgeView,
-    guide: [
-      ['Probá las dos condiciones', 'A indica si la persona tiene entrada. B indica si tiene más de 18 años.'],
-      ['Compará los resultados', 'El rombo solo toma la rama Sí cuando ambas respuestas son verdaderas. La compuerta AND aplica la misma regla y enciende el LED.'],
-    ],
+    name: 'El Puente', title: 'El Puente', icon: Waypoints,
+    subtitle: 'Compará la misma decisión en el diagrama, el circuito y el código JavaScript.',
+  },
+  repaso: {
+    name: 'Repaso', title: 'La alarma', icon: GraduationCap,
+    subtitle: 'La alarma suena si el sistema está activo y la puerta o la ventana están abiertas.',
   },
 }
 
-function currentModule() {
+const student = new URLSearchParams(location.search).get('modo') === 'estudiante'
+const sections = { combinado: 'compuertas', prueba: 'repaso', autoevaluacion: 'repaso' }
+const home = student ? 'recorrido' : 'compuertas'
+
+function currentRoute() {
   const hash = location.hash.slice(1)
-  return Object.hasOwn(modules, hash) ? hash : 'compuertas'
+  return Object.hasOwn(modules, hash) || Object.hasOwn(sections, hash) ? hash : home
+}
+
+function Header({ active, presentation, setPresentation, question, setQuestion }) {
+  return (
+    <header className="topbar">
+      <div className="container-width bar-inner">
+        <a href={'#' + home} className="brand">
+          <img src="/chip.svg" width="40" height="40" alt="" />
+          <span>Logic<span className="cyan">Lab</span><small>Modo {student ? 'estudiante' : 'docente'}</small></span>
+        </a>
+        <nav aria-label="Módulos">
+          {Object.entries(modules).map(([id, { name, icon: Icon }]) => (
+            <a key={id} href={'#' + id} aria-current={active === id ? 'page' : undefined}>
+              <Icon size={19} />{name}
+            </a>
+          ))}
+        </nav>
+        {student ? <a className="btn secondary" href="#recorrido"><Route />Mi recorrido</a> :
+          <div className="teaching-tools">
+            <button className="btn secondary question-btn" aria-pressed={question} aria-label="Modo Pregunta"
+              title="Ocultar resultados hasta tocar el signo de pregunta" onClick={() => setQuestion(!question)}>
+              <CircleHelp /><span><span className="mode-prefix">Modo </span>pregunta</span>
+            </button>
+            <button className="btn primary class-btn" aria-pressed={presentation}
+              aria-label={presentation ? 'Salir de clase' : 'Modo clase'} title="Modo Clase / Pizarra"
+              onClick={() => setPresentation(!presentation)}>
+              {presentation ? <X /> : <Presentation />}
+              <span>{presentation ? <>Salir<span className="exit-label"> de clase</span></> :
+                <><span className="mode-prefix">Modo </span>clase</>}</span>
+            </button>
+          </div>}
+      </div>
+    </header>
+  )
 }
 
 function App() {
-  const [active, setActive] = useState(currentModule)
+  const [route, setRoute] = useState(currentRoute)
   const [presentation, setPresentation] = useState(false)
-  const [guide, setGuide] = useState(false)
-  const { title, subtitle, view: View, guide: tips } = modules[active]
+  const [question, setQuestion] = useState(false)
+  const [modal, setModal] = useState(null)
+  const [guidePages, setGuidePages] = useState({})
+  const { progress, complete, resetQuiz, tasks, durable } = useProgress(student)
+  const active = sections[route] ?? route
+  const info = modules[active]
+  const common = { presentation, question, student }
 
   useEffect(() => {
     function changeModule() {
-      setActive(currentModule())
-      setGuide(false)
+      setRoute(currentRoute())
+      setModal(null)
       window.scrollTo(0, 0)
     }
     function escape(event) {
@@ -72,46 +104,37 @@ function App() {
 
   return (
     <div className={presentation ? 'presentation' : ''}>
-      <header className="topbar">
-        <div className="container-width bar-inner">
-          <a href="#compuertas" className="brand">
-            <img src="/chip.svg" width="40" height="40" alt="" />
-            <span>Logic<span className="cyan">Lab</span></span>
-          </a>
-          <nav aria-label="Módulos">
-            {Object.entries(modules).map(([id, { name, icon: Icon }]) => (
-              <a key={id} href={'#' + id} aria-current={active === id ? 'page' : undefined}>
-                <Icon size={19} />{name}
-              </a>
-            ))}
-          </nav>
-          <button className="btn primary class-btn" aria-pressed={presentation}
-            title="Modo Clase / Pizarra" onClick={() => setPresentation(!presentation)}>
-            {presentation ? <X /> : <Presentation />}
-            {presentation ? 'Salir de clase' : 'Modo clase'}
-          </button>
-        </div>
-      </header>
+      <Header {...{ active, presentation, setPresentation, question, setQuestion }} />
       <main className="container-width">
-        {!presentation && (
+        {info && !presentation && (
           <div className="page-title">
-            <div><h1>{title}</h1><p>{subtitle}</p></div>
-            <button className="btn secondary guide-btn" onClick={() => setGuide(true)}>
-              <BookOpen />Guía rápida
-            </button>
+            <div>
+              <h1>{info.title}</h1>
+              {student ? <PracticeTask tasks={tasks} id={route === 'prueba' ? 'repaso' : route} /> : <p>{info.subtitle}</p>}
+            </div>
+            <div className="page-actions">
+              <button className="btn secondary guide-btn" onClick={() => setModal('guide')}>
+                <BookOpen />{student ? 'Guía de estudio' : 'Guía docente'}
+              </button>
+              {!student && <button className="btn secondary share-btn" onClick={() => setModal('share')}>
+                <Share2 />Compartir práctica
+              </button>}
+            </div>
           </div>
         )}
-        <View presentation={presentation} />
+        {active === 'recorrido' && <PracticeHome {...{ tasks, durable }} />}
+        {active === 'compuertas' && <LogicGateLab {...common} combined={route === 'combinado'}
+          completed={progress.compuertas} onSolve={student ? gate => complete('compuertas', gate) : undefined}
+          onCombined={student ? () => complete('combinado') : undefined} />}
+        {active === 'diagramas' && <FlowchartSimulator {...common} onComplete={student ? () => complete('diagramas') : undefined} />}
+        {active === 'puente' && <BridgeView {...common} explored={progress.puente} onExplore={gate => complete('puente', gate)} />}
+        {active === 'repaso' && <Review {...common} route={route}
+          onTrace={() => complete('repaso')} onQuiz={() => complete('autoevaluacion')} onReset={resetQuiz} />}
       </main>
-      {guide && (
-        <Modal title="Guía rápida" close={() => setGuide(false)}>
-          <div className="grid gap-5">
-            {tips.map(([name, text]) => (
-              <section key={name}><h3 className="cyan mb-1">{name}</h3><p>{text}</p></section>
-            ))}
-          </div>
-        </Modal>
-      )}
+      {modal === 'guide' && <LessonGuide {...{ active, student }} close={() => setModal(null)}
+        index={guidePages[active] ?? 0}
+        setIndex={index => setGuidePages(previous => ({ ...previous, [active]: index }))} />}
+      {modal === 'share' && <SharePractice close={() => setModal(null)} />}
     </div>
   )
 }

@@ -1,0 +1,147 @@
+.bridge-controls, .bridge-inputs, .bridge-inputs label, .bridge-feedback, .scenario-options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bridge-controls { padding: 15px 20px; gap: 2.4%; }
+.scenario-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  border-radius: 12px;
+  padding: 4px;
+  background: #0a121f;
+  border: 1px solid #263448;
+}
+.scenario-options button {
+  gap: 7px;
+  color: #b2bfd4;
+  padding: 10px 13px;
+  font: 650 .98em var(--heading);
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+.scenario-options button span { font: 500 .84em 'Inter Variable', sans-serif; }
+.scenario-options .lucide-circle-check { color: var(--green); }
+.scenario-options button:hover { background: #162438; color: white; }
+.scenario-options button[aria-pressed="true"] {
+  background: #0b3044;
+  color: var(--cyan);
+  border-color: #00c3edc7;
+}
+.bridge-inputs { flex: 1; gap: 6%; }
+.bridge-inputs label { gap: 10px; font-size: .92em; font-weight: 550; }
+.bridge-inputs b { font: 700 1.25em var(--heading); }
+.bridge-inputs .bit-switch { font-size: 1.2em; flex-shrink: 0; }
+.bridge-panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.bridge-panels section { display: grid; grid-template-rows: auto 1fr; }
+.bridge-panels .board { border-radius: 0 0 16px 16px; padding-block: 16px; }
+.bridge-panels .input-node { font-size: 3.85cqw; gap: 1.65cqw; }
+.bridge-panels .led-output { font-size: 3.5cqw; gap: 2.5cqw; }
+.bridge-panels .led-output strong { font-size: 4.4cqw; }
+.bridge-panels .led { width: 9.6cqw; height: 9.6cqw; }
+.bridge-diagram { position: relative; width: min(96%, 490px); }
+.bridge-diagram text {
+  fill: currentColor;
+  font-weight: 550;
+  font-size: 15.5px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.bridge-edge { color: #50627c; }
+.bridge-edge.traveling { color: var(--bit); }
+.bridge-edge.traveling path:first-child { stroke-opacity: .5; }
+.bridge-edge:not(.traveling) text { color: var(--muted); }
+.bridge-node { color: var(--muted); cursor: help; }
+.bridge-node path, .bridge-node rect { stroke: #526583; stroke-width: 2; fill: #152135; }
+.bridge-node.evaluating { color: #dbf6ff; }
+.bridge-node.evaluating path { fill: #0a2a3e; stroke: var(--cyan); filter: drop-shadow(0 0 5px #00d4ff44); }
+.bridge-node.executed { color: var(--bit); animation: bridge-in .35s ease-out; }
+.bridge-node.executed rect {
+  fill: color-mix(in srgb, var(--bit) 11%, var(--bg));
+  stroke: var(--bit);
+}
+.bridge-reveal { position: absolute; left: 51%; bottom: 16%; --reveal-size: 38px; }
+.bridge-panels section:last-child { container-type: inline-size; }
+.bridge-code {
+  align-self: center;
+  counter-reset: bridge-line;
+  padding-block: 18px;
+  color: #dbe8f9;
+}
+.bridge-code li { border-left: 3px solid transparent; }
+.bridge-code code {
+  display: block;
+  position: relative;
+  counter-increment: bridge-line;
+  padding: .45em 8px .45em 3em;
+  font-size: clamp(12px, 3.86cqw, 19px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bridge-code code::before {
+  content: counter(bridge-line);
+  color: #7e90ae;
+  position: absolute;
+  left: 1em;
+}
+.bridge-code em { font-style: normal; color: #c2a5ff; }
+.bridge-code i { font-style: normal; color: #ffc78b; }
+.bridge-code span { color: var(--cyan); }
+.bridge-code b, .bridge-feedback b { color: var(--bit); }
+.bridge-code li:has(+ .bridge-action):not(.bridge-action) { margin-bottom: .9em; }
+.bridge-code .bridge-action[aria-current] {
+  background: color-mix(in srgb, var(--bit) 9%, transparent);
+  border-color: var(--bit);
+  animation: bridge-in .35s ease-out;
+}
+.bridge-code .bridge-action[aria-current] code::before { color: var(--bit); }
+.bridge-feedback { padding: 18px 20px; gap: 1.5em; }
+.bridge-feedback code { font-size: 1.2em; white-space: nowrap; }
+.bridge-feedback span { color: #ccd8ed; font-size: .95em; }
+@keyframes bridge-in { from { opacity: .45; } }
+.presentation .bridge-panels .board { min-height: min(53vh, 625px); }
+@media (min-width: 981px) and (max-height: 820px) {
+  main:has(.bridge), .presentation main:has(.bridge) { padding-block: 14px; }
+  .bridge-controls { padding-block: 10px; }
+  .bridge-panels .board { padding-block: 9px; }
+  .bridge-diagram { max-width: 45vh; }
+  .presentation .bridge-diagram { max-width: 59vh; }
+  .presentation .bridge-panels .board { min-height: 46vh; }
+  .bridge-panels .panel-heading { min-height: 54px; }
+  .bridge-feedback { padding-block: 14px; }
+}
+@media (max-width: 1240px) {
+  .scenario-options button span { display: none; }
+  .bridge-inputs { gap: 4%; }
+}
+@media (max-width: 980px) {
+  .bridge-controls { flex-direction: column; gap: 14px; }
+  .scenario-options button span { display: inline; }
+  .bridge-inputs { width: 100%; }
+  .bridge-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bridge-panels section:last-child { grid-column: 1 / -1; }
+  .presentation .bridge-panels .board { min-height: 0; }
+  .bridge-code code { font-size: 1em; padding-block: .2em; }
+}
+@media (max-width: 720px) {
+  .bridge-panels { grid-template-columns: minmax(0, 1fr); }
+  .bridge-controls { padding: 12px; }
+  .bridge-inputs { display: grid; gap: 12px; }
+  .bridge-inputs label { justify-content: flex-start; }
+  .bridge-inputs .bit-switch { margin-left: auto; }
+  .bridge-feedback { flex-direction: column; gap: 8px; text-align: center; }
+  .bridge-panels .board { padding-block: 6%; }
+  .bridge-panels .board:has(.bridge-diagram) { padding-block: 3%; }
+  .bridge-code code { font-size: clamp(12px, 3.86cqw, 17px); padding-block: .3em; }
+}
+@media (max-width: 520px) {
+  .scenario-options { width: 100%; }
+  .scenario-options button { padding-inline: 4px; }
+  .scenario-options button span { display: none; }
+  .bridge-reveal { --reveal-size: 34px; }
+}

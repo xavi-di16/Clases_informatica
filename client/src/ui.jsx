@@ -1,5 +1,27 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, RefreshCw, X } from 'lucide-react'
+
+export function useAnswer(question, key) {
+  const [revealed, setRevealed] = useState(null)
+  // Cada combinación nueva vuelve a ser una pregunta, incluso si ya se probó antes.
+  useEffect(() => {
+    setRevealed(null)
+  }, [key, question])
+
+  return {
+    hidden: question && revealed !== key,
+    reveal: () => setRevealed(key),
+    hide: () => setRevealed(null),
+  }
+}
+
+export function RevealButton({ onReveal, label = 'Revelar respuesta' }) {
+  return (
+    <button type="button" className="reveal-btn" aria-label={label} title={label} onClick={onReveal}>
+      ?
+    </button>
+  )
+}
 
 export function Modal({ title, close, children }) {
   const ref = useRef(null)

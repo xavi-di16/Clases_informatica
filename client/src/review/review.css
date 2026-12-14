@@ -1,0 +1,63 @@
+.review-tabs, .alarm-inputs, .alarm-inputs label, .review-tabs a, .compare, .compare h2 {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.review-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.review-tabs a {
+  font-weight: 550; border-radius: 11px; border: 1px solid var(--border); padding: 13px 6px;
+  color: #c8d4e7; background: var(--panel); text-align: center; line-height: 1.3;
+}
+.review-tabs svg { width: 20px; }
+.review-tabs a:hover { border-color: #426076; }
+.review-tabs [aria-current] { color: var(--cyan); background: #092d40; border-color: var(--cyan); }
+.alarm-inputs { gap: 6%; padding: 16px 20px; }
+.alarm-inputs label { font-weight: 500; font-size: .95em; }
+.alarm-inputs b, .alarm-inputs .bit-switch { font-size: 1.2em; }
+.alarm-inputs b { color: var(--cyan); font-family: var(--heading); }
+.alarm-lab { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1.65fr) minmax(370px, 1fr); }
+.alarm-lab .simulator .circuit { margin: 0; }
+.alarm-lab .formula { gap: 12px; flex-wrap: wrap; font-size: .96em; }
+.alarm-lab .formula code { font-size: .9em; }
+.alarm-lab .alarm-or { top: 55%; left: 26%; width: 18%; height: 30%; }
+.alarm-lab .alarm-and { top: 35%; left: 60%; width: 17%; height: 30%; }
+.alarm-table th { font-size: .8em; height: 35px; }
+.alarm-table th:nth-last-child(-n+2) { width: 26%; }
+.alarm-table td { font-size: .9em; height: 36px; }
+.alarm-table p { font-size: .82em; padding: 12px 15px; text-align: center; border-top: 1px solid var(--border); }
+.compare { gap: 25px; padding: 19px 24px; }
+.compare h2 { justify-content: flex-start; font-size: 1.07em; }
+.compare p { font-size: .9em; margin-top: 6px; color: #c1cce0; }
+.comparison-results { display: grid; gap: 5px; margin-left: auto; white-space: nowrap; }
+.comparison-results b { color: var(--bit); }
+.presentation .review { --gap: 13px; }
+.presentation .alarm-lab .board { min-height: 0; }
+.presentation .alarm-lab .alarm-circuit { max-width: min(100%, 83vh); }
+.presentation .alarm-table table { margin-block: 4px; }
+.presentation .alarm-inputs, .presentation .compare, .presentation .review-tabs a { padding-block: 9px; }
+.presentation .alarm-table td { height: 33px; }
+@media (max-width: 1000px) {
+  .alarm-lab { grid-template-columns: minmax(0,1.3fr) minmax(310px,1fr); }
+  .alarm-inputs { gap: 3%; font-size: .9rem; }
+  .alarm-lab .panel-heading { padding: 10px 14px; flex-wrap: wrap; }
+  .compare { gap: 15px; padding: 16px; }
+}
+@media (max-width: 800px) {
+  .alarm-lab { grid-template-columns: minmax(0,1fr); }
+  .review-tabs a { font-size: .85rem; flex-direction: column; gap: 4px; height: 100%; }
+  .alarm-inputs { justify-content: space-around; font-size: .8rem; gap: 6px; padding: 12px 6px; }
+  .alarm-inputs label { flex-direction: column; gap: 4px; }
+  .alarm-inputs .bit-switch { font-size: 1.1rem; }
+  .alarm-lab .formula { justify-content: center; }
+  .compare { flex-wrap: wrap; justify-content: space-between; }
+  .comparison-results { margin-left: 0; }
+}
+@media (max-width: 500px) {
+  .review-tabs { gap: 6px; }
+  .review-tabs a { font-size: .75rem; }
+  .alarm-inputs { font-size: .73rem; text-align: center; }
+  .alarm-lab .formula { font-size: .9rem; }
+  .alarm-table th { font-size: .72em; }
+  .alarm-lab .simulator .panel-heading { font-size: .91rem; gap: 6px; }
+  .comparison-results { font-size: .9rem; }
+  .compare .btn { font-size: .75rem; padding-inline: 9px; }
+  .alarm-circuit .signal-label { font-size: 26px; }
+}

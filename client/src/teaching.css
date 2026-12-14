@@ -1,0 +1,62 @@
+.brand > span { display: grid; grid-template-columns: auto auto; line-height: 1.02; }
+.brand small { grid-column: 1 / -1; font: 550 .66rem/1.3 'Inter Variable', sans-serif; color: var(--muted); letter-spacing: .035em; margin-top: 3px; }
+.page-actions, .practice-task, .practice-task p, .practice-task a, .practice-card span, .practice-heading, .practice-progress > div {
+  display: flex; align-items: center; gap: 10px;
+}
+.page-actions { flex-shrink: 0; }
+.share-btn { background: #0b293a; border-color: #195470; color: var(--cyan); }
+.practice-home { display: grid; gap: 24px; }
+.practice-heading, .practice-progress > div { justify-content: space-between; flex-wrap: wrap; }
+.practice-heading p { margin-top: 9px; }
+.practice-progress { padding: 20px 24px; }
+.practice-progress span { font-size: .86rem; color: var(--muted); }
+.practice-progress progress { width: 100%; height: 8px; border-radius: 16px; overflow: hidden; margin-top: 16px; accent-color: var(--cyan); }
+.practice-progress progress::-webkit-progress-bar { background: #29394d; }
+.practice-progress progress::-webkit-progress-value { background: var(--cyan); }
+.practice-list { display: grid; gap: 18px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.practice-card { padding: 24px; }
+.practice-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+.practice-card > div { color: var(--cyan); }
+.practice-card > div > svg:first-child { width: 28px; height: 28px; }
+.practice-card.complete > div { color: var(--green); }
+.practice-card h2 { margin-block: 18px 6px; font-size: 1.27rem; }
+.practice-card p { font-size: .92rem; }
+.practice-task { flex-wrap: wrap; column-gap: 15px; }
+.practice-task p { display: block; }
+.practice-task p svg { display: inline; color: var(--green); margin-right: 6px; }
+.practice-task b { display: inline-block; color: var(--cyan); margin-left: 8px; font-size: .88em; }
+.practice-task a { font-size: .88rem; color: var(--cyan); font-weight: 550; margin-top: 7px; }
+.lesson p { margin: 5px 0 16px; }
+.lesson pre { color: var(--cyan); background: #091423; border-radius: 9px; white-space: pre-wrap; padding: 12px 14px; margin-bottom: 15px; font-size: .9em; }
+.lesson details { border: 1px solid #524373; border-radius: 9px; padding: 12px 14px; background: #211d36; margin-bottom: 22px; }
+.lesson summary { color: #d3bcff; font-size: .93em; cursor: pointer; }
+.lesson summary svg { display: inline; margin-right: 7px; }
+.lesson details p { color: #e6eefb; margin: 8px 0 0; }
+.lesson > div { font-size: .93rem; }
+@media (max-width: 1020px) {
+  .page-title p { font-size: .89rem; }
+  .practice-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 800px) {
+  .page-actions .btn { min-height: 36px; font-size: .82rem; }
+  .page-title { gap: 14px; }
+}
+@media (max-width: 600px) {
+  .page-actions { gap: 8px; }
+  .page-actions .btn { padding-inline: 10px; gap: 6px; font-size: .78rem; }
+  .page-actions .btn svg { width: 16px; height: 16px; }
+  .practice-list { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .practice-home { gap: 16px; }
+  .practice-card, .practice-progress { padding: 15px 18px; }
+  .practice-card h2 { margin-top: 10px; }
+  .practice-card > div { float: right; }
+  .practice-card > div > svg:first-child { display: none; }
+  .practice-task a { margin-top: 0; }
+  .lesson .btn { padding-inline: 7px; gap: 2px; }
+  .brand small { font-size: .59rem; }
+}
+@media (max-width: 365px) {
+  .page-actions .btn { padding-inline: 7px; font-size: .74rem; }
+  .lesson > div { font-size: .8rem; }
+  .brand small { font-size: .54rem; }
+}

@@ -1,14 +1,15 @@
 import { Table2, ArrowRight } from 'lucide-react'
 import { gates, truthRows } from './logic'
+import { RevealButton } from '../ui'
 
-export function TruthTable({ gate, a, b, setInputs }) {
+export function TruthTable({ gate, a, b, setInputs, combined, hidden, reveal }) {
   const single = gate === 'NOT'
   return (
-    <section className="panel truth">
+    <section className={combined ? 'panel truth cascade-table' : 'panel truth'}>
       <h2 className="panel-heading"><Table2 />Tabla de verdad</h2>
       <table>
         <thead>
-          <tr><th>A</th>{!single && <th>B</th>}<th>Y <span>(Salida)</span></th></tr>
+          <tr><th>A</th>{!single && <th>B</th>}{combined && <th>M</th>}<th>Y <span>{combined ? '(NAND)' : '(Salida)'}</span></th></tr>
         </thead>
         <tbody>
           {truthRows(gate).map(([first, second]) => {
@@ -24,7 +25,10 @@ export function TruthTable({ gate, a, b, setInputs }) {
                   </button>
                 </td>
                 {!single && <td>{second}</td>}
-                <td><span className={'result bit-' + result}>{result}</span></td>
+                {combined && <td>{gates.AND.calculate(first, second)}</td>}
+                <td>{hidden
+                  ? active ? <RevealButton onReveal={reveal} label="Revelar salida Y" /> : '—'
+                  : <span className={'result bit-' + result}>{result}</span>}</td>
               </tr>
             )
           })}

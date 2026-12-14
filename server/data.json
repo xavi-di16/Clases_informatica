@@ -52,6 +52,12 @@
       "id": "password", "type": "password",
       "title": "Validar contraseña (máximo 3 intentos)",
       "password": "1234"
+    },
+    {
+      "id": "open-branch", "type": "open-branch",
+      "title": "Error común (rama abierta)",
+      "variable": "nota", "operator": ">=", "threshold": 6, "initial": 4,
+      "yes": "Aprobado"
     }
   ]
 }

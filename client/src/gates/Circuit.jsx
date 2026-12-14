@@ -1,4 +1,5 @@
 import { gates } from './logic'
+import { RevealButton } from '../ui'
 
 const paths = {
   AND: 'M4 0 H104 A68 68 0 0 1 104 136 H4 Q0 136 0 132 V4 Q0 0 4 0Z',
@@ -40,9 +41,9 @@ export function GateIcon({ gate }) {
   )
 }
 
-function Wire({ path, value, terminal }) {
+export function Wire({ path, value, terminal }) {
   return (
-    <g className={'wire bit-' + value} fill="none" stroke="currentColor" strokeLinecap="round">
+    <g className={value == null ? 'wire unknown' : 'wire bit-' + value} fill="none" stroke="currentColor" strokeLinecap="round">
       <path d={path} strokeWidth="3.4" opacity={value ? 1 : 0.75} />
       {value === 1 && <path d={path} className="current" strokeWidth="4.6" stroke="#dcfff3" />}
       <circle cx={terminal[0]} cy={terminal[1]} r="5" strokeWidth="3" fill="#10212c" />
@@ -69,47 +70,96 @@ function Input({ name, y, value, change }) {
   )
 }
 
-export function Circuit({ gate, a, b, setInputs }) {
-  const y = gates[gate].calculate(a, b)
+export function GateDrawing({ gate, x, y = 150, scale = 1 }) {
+  const { input } = geometry(gate)
+  const labelX = gate === 'NOT' ? 50 : input ? 89 : 79
+  const fontSize = gate === 'NOT' ? 24 : gate.length > 3 ? 29 : 33
+  return (
+    <g transform={`translate(${x} ${y - 68 * scale}) scale(${scale})`}>
+      <g className="gate-shape" fill="url(#gate-fill)" stroke="var(--cyan)" strokeLinejoin="round" strokeWidth="3.5">
+        <GateShape gate={gate} />
+      </g>
+      <text x={labelX} y="69" dominantBaseline="middle" textAnchor="middle"
+        fill="var(--cyan)" fontSize={fontSize} fontWeight="700">{gate}</text>
+    </g>
+  )
+}
+
+export function CircuitBoard({ children, height = 300 }) {
+  return (
+    <svg viewBox={`0 0 800 ${height}`} width="100%" aria-hidden="true">
+      <defs>
+        <linearGradient id="gate-fill" x1="0" y1="0" x2="0.8" y2="1">
+          <stop stopColor="#10384c" />
+          <stop offset="1" stopColor="#082237" />
+        </linearGradient>
+      </defs>
+      {children}
+    </svg>
+  )
+}
+
+export function Output({ value, label = 'Salida Y', hidden, reveal }) {
+  return (
+    <div className={'led-output ' + (hidden ? 'unknown' : 'bit-' + value)} aria-live="polite">
+      <span>{label}</span>
+      {hidden ? <RevealButton onReveal={reveal} /> : <i className="led" />}
+      <strong>{hidden ? '' : value}</strong>
+    </div>
+  )
+}
+
+function Combined({ a, b, m, signal }) {
+  return (
+    <>
+      <Wire path="M178 74 H204 Q216 74 216 86 V114 Q216 126 228 126 H248" value={a} terminal={[248, 126]} />
+      <Wire path="M178 226 H204 Q216 226 216 214 V186 Q216 174 228 174 H248" value={b} terminal={[248, 174]} />
+      <Wire path="M385.6 150 H492" value={m} terminal={[385.6, 150]} />
+      <Wire path="M625.5 150 H685" value={signal} terminal={[625.5, 150]} />
+      <GateDrawing gate="AND" x={248} scale={.8} />
+      <GateDrawing gate="NOT" x={492} scale={.75} />
+      <text x="439" y="127" textAnchor="middle" className={'signal-label bit-' + m}>M = {m}</text>
+    </>
+  )
+}
+
+function SingleGate({ gate, a, b, signal }) {
   const { input, output } = geometry(gate)
-  const single = gate === 'NOT'
   const left = 318 + input
   const right = 318 + output
-  const labelX = single ? 368 : input ? 407 : 397
   return (
-    <div className="circuit">
-      <svg viewBox="0 0 800 300" width="100%" aria-hidden="true">
-        <defs>
-          <linearGradient id="gate-fill" x1="0" y1="0" x2="0.8" y2="1">
-            <stop stopColor="#10384c" />
-            <stop offset="1" stopColor="#082237" />
-          </linearGradient>
-        </defs>
-        {single ?
-          <Wire path="M178 150 H318" value={a} terminal={[318, 150]} /> :
-          <>
-            <Wire path={`M178 74 H234 Q248 74 248 88 V106 Q248 120 262 120 H${left}`}
-              value={a} terminal={[left, 120]} />
-            <Wire path={`M178 226 H234 Q248 226 248 212 V194 Q248 180 262 180 H${left}`}
-              value={b} terminal={[left, 180]} />
-          </>}
-        <Wire path={`M${right} 150 H685`} value={y} terminal={[right, 150]} />
-        <g className="gate-shape" transform="translate(318 82)" fill="url(#gate-fill)"
-          stroke="var(--cyan)" strokeLinejoin="round" strokeWidth="3.5">
-          <GateShape gate={gate} />
-        </g>
-        <text x={labelX} y="151" dominantBaseline="middle" textAnchor="middle"
-          fill="var(--cyan)" fontSize={single ? 24 : gate.length > 3 ? 29 : 33} fontWeight="700">{gate}</text>
-      </svg>
+    <>
+      {gate === 'NOT' ?
+        <Wire path="M178 150 H318" value={a} terminal={[318, 150]} /> :
+        <>
+          <Wire path={`M178 74 H234 Q248 74 248 88 V106 Q248 120 262 120 H${left}`}
+            value={a} terminal={[left, 120]} />
+          <Wire path={`M178 226 H234 Q248 226 248 212 V194 Q248 180 262 180 H${left}`}
+            value={b} terminal={[left, 180]} />
+        </>}
+      <Wire path={`M${right} 150 H685`} value={signal} terminal={[right, 150]} />
+      <GateDrawing gate={gate} x={318} />
+    </>
+  )
+}
+
+export function Circuit({ gate, a, b, setInputs, hidden, reveal, combined = false }) {
+  const single = gate === 'NOT'
+  const m = combined ? gates.AND.calculate(a, b) : null
+  const y = combined ? gates.NOT.calculate(m) : gates[gate].calculate(a, b)
+  const signal = hidden ? null : y
+  return (
+    <div className={combined ? 'circuit combined' : 'circuit'}>
+      <CircuitBoard>
+        {combined ? <Combined {...{ a, b, m, signal }} /> : <SingleGate {...{ gate, a, b, signal }} />}
+      </CircuitBoard>
       <Input name="A" y={single ? 150 : 74} value={a} change={value => setInputs([value, b])} />
       {!single && <Input name="B" y={226} value={b} change={value => setInputs([a, value])} />}
-      <div className="gate-tip" tabIndex="0" aria-label={gate + '. ' + gates[gate].description}
-        data-tip={gates[gate].description} />
-      <div className={'led-output bit-' + y} aria-live="polite">
-        <span>Salida Y</span>
-        <i className="led" />
-        <strong>{y}</strong>
-      </div>
+      {(combined ? ['AND', 'NOT'] : [gate]).map(name => (
+        <div key={name} className={'gate-tip tip-' + name} tabIndex="0"
+          aria-label={name + '. ' + gates[name].description} data-tip={gates[name].description} />
+      ))}
+      <Output value={y} hidden={hidden} reveal={reveal} />
     </div>
   )
 }
