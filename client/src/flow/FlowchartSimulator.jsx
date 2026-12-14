@@ -67,7 +67,7 @@ function MemoryInspector({ memory }) {
   )
 }
 
-function Debugger({ chart, classSelector, question, onComplete }) {
+function Debugger({ chart, classSelector, question, paused, onComplete }) {
   const [values, setValues] = useState(() => initialValues(chart))
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -89,7 +89,7 @@ function Debugger({ chart, classSelector, question, onComplete }) {
   }, [ended, broken, onComplete])
 
   useEffect(() => {
-    if (!playing) return
+    if (!playing || paused) return
     if (blocked) {
       setPlaying(false)
       return
@@ -99,7 +99,7 @@ function Debugger({ chart, classSelector, question, onComplete }) {
       if (index + 1 === last) setPlaying(false)
     }, 1450)
     return () => clearTimeout(timeout)
-  }, [playing, index, last, blocked])
+  }, [playing, index, last, blocked, paused])
 
   function showDecision() {
     setIndex(visibleIndex)
@@ -154,7 +154,7 @@ function Debugger({ chart, classSelector, question, onComplete }) {
   )
 }
 
-export function FlowchartSimulator({ presentation, question, student, onComplete }) {
+export function FlowchartSimulator({ presentation, question, student, paused, onComplete }) {
   const { data, append, browserStorage, error, retry } = useLessons('flowcharts')
   const [chosen, setChosen] = useState(null)
   const [creating, setCreating] = useState(false)
@@ -184,7 +184,7 @@ export function FlowchartSimulator({ presentation, question, student, onComplete
         </div>
       </>}
       <Debugger key={chart.id} chart={chart} classSelector={presentation && selector}
-        question={question} onComplete={onComplete} />
+        paused={paused || creating} question={question} onComplete={onComplete} />
       {!student && creating && <ExerciseForm close={() => setCreating(false)} add={add} browserStorage={browserStorage} />}
     </div>
   )

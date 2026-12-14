@@ -4,7 +4,36 @@
   display: flex; align-items: center; gap: 10px;
 }
 .page-actions { flex-shrink: 0; }
-.share-btn { background: #0b293a; border-color: #195470; color: var(--cyan); }
+.share-btn, .qr-btn { background: #0b293a; border-color: #195470; color: var(--cyan); }
+.qr-projector {
+  width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; border-radius: 0;
+  background: radial-gradient(ellipse at center, #103245, #0b0f19 75%);
+}
+.qr-projector .modal-body {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; padding: 2.5vmin; gap: 1.6vmin; text-align: center;
+}
+.qr-projector .modal-body > div { margin: 0; }
+.qr-projector h2 { font-size: clamp(1.35rem, 5vmin, 4.5rem); line-height: 1.1; }
+.qr-projector .icon-btn { position: absolute; top: 2.5vmin; right: 2.5vmin; }
+.qr-projector p { font-size: clamp(.94rem, 2.6vmin, 2rem); line-height: 1.4; color: #d2dcec; }
+.qr-projector strong { color: var(--cyan); }
+.practice-qr {
+  flex-shrink: 1; min-height: 0; width: 100%; height: 100%;
+  filter: drop-shadow(0 0 32px #00d4ff18);
+}
+.qr-projector a { color: var(--cyan); font-size: clamp(.85rem, 2.45vmin, 1.75rem); overflow-wrap: anywhere; }
+.qr-projector a:hover { text-decoration: underline; }
+@media (max-width: 1100px) {
+  .teaching-tools .qr-btn { padding-inline: 10px; }
+  .qr-btn span { display: none; }
+}
+@media (max-width: 450px) {
+  .teaching-tools .question-btn span { display: none; }
+  .qr-projector h2 { padding-inline: 42px; }
+  .qr-projector .modal-body { gap: 16px; }
+  .practice-qr { max-height: 95vw; }
+}
 .practice-home { display: grid; gap: 24px; }
 .practice-heading, .practice-progress > div { justify-content: space-between; flex-wrap: wrap; }
 .practice-heading p { margin-top: 9px; }

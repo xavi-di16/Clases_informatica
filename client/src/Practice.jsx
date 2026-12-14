@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { ArrowRight, Check, CheckCircle2, ChevronRight, CircuitBoard, ClipboardCheck, Copy, GitMerge, ExternalLink, ShieldCheck, Waypoints, Workflow } from 'lucide-react'
+import { ArrowRight, Check, CheckCircle2, ChevronRight, CircuitBoard, ClipboardCheck, Copy, GitMerge, ExternalLink, QrCode, ShieldCheck, Waypoints, Workflow } from 'lucide-react'
+import { QRCodeSVG } from 'qrcode.react'
 import { Modal } from './ui'
 
 const activities = [
@@ -103,13 +104,30 @@ export function PracticeTask({ tasks, id }) {
   )
 }
 
-export function SharePractice({ close }) {
+const studentUrl = new URL('?modo=estudiante', location.href)
+
+export function PracticeQR({ close }) {
+  // En el celular, localhost apuntaría al propio teléfono.
+  const url = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'].includes(studentUrl.hostname)
+    ? new URL(studentUrl.search, 'https://clases-informatica.vercel.app/')
+    : studentUrl
+  return (
+    <Modal className="qr-projector" title="Escaneá para practicar" close={close}>
+      <p>Usá la cámara de tu celular para entrar en <strong>modo estudiante</strong>.</p>
+      <QRCodeSVG className="practice-qr" value={url.href} level="M" marginSize={4}
+        title="Código QR para entrar en modo estudiante" />
+      <a href={url.href} target="_blank" rel="noopener noreferrer">
+        {url.host}{url.pathname}{url.search}
+      </a>
+    </Modal>
+  )
+}
+
+export function SharePractice({ close, showQR }) {
   const [message, setMessage] = useState('')
-  const url = new URL(location.pathname, location.origin)
-  url.searchParams.set('modo', 'estudiante')
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url.href)
+      await navigator.clipboard.writeText(studentUrl.href)
       setMessage('Enlace copiado')
     } catch {
       setMessage('Seleccioná el enlace y copialo manualmente.')
@@ -117,12 +135,15 @@ export function SharePractice({ close }) {
   }
   return (
     <Modal title="Compartir práctica" close={close}>
-      <p>Compartí este enlace con tu alumna. Podrá practicar los temas de clase, consultar las guías y resolver la autoevaluación.</p>
-      <input className="w-full mt-5" aria-label="Enlace del modo estudiante" value={url.href}
+      <button className="btn secondary share-btn w-full mb-4" onClick={showQR}>
+        <QrCode />Proyectar QR
+      </button>
+      <p>También podés compartir el enlace para acceder a las actividades, las guías y la autoevaluación.</p>
+      <input className="w-full mt-5" aria-label="Enlace del modo estudiante" value={studentUrl.href}
         readOnly onFocus={event => event.target.select()} />
       <div className="flex gap-3 mt-4 flex-wrap">
         <button className="btn primary" onClick={copy}>{message === 'Enlace copiado' ? <Check /> : <Copy />}Copiar enlace</button>
-        <a className="btn secondary" href={url.href} target="_blank" rel="noopener noreferrer"><ExternalLink />Ver como estudiante</a>
+        <a className="btn secondary" href={studentUrl.href} target="_blank" rel="noopener noreferrer"><ExternalLink />Ver como estudiante</a>
       </div>
       <div className="cyan text-sm mt-2" role="status">{message}</div>
       <p className="mt-3">El progreso queda en su navegador. Los ejercicios personalizados que crees en Vercel quedan en el tuyo.</p>

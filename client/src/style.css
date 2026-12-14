@@ -138,21 +138,24 @@ dialog::backdrop { backdrop-filter: blur(5px); background: #030913ba; }
 .steps .btn { min-height: 44px; }
 .steps span { font-variant-numeric: tabular-nums; }
 
-@media (max-width: 1180px) {
-  .container-width { width: 94%; }
+@media (max-width: 1270px) {
+  .bar-inner { gap: 14px; }
   nav { gap: 20px; }
   nav a { font-size: .84rem; gap: 6px; }
   .brand { font-size: 1.4rem; gap: 6px; }
   .brand img { width: 32px; }
+}
+@media (max-width: 1180px) {
+  .container-width { width: 94%; }
   .panel-heading { padding-inline: 18px; min-height: 54px; }
   .btn { padding-inline: 13px; }
 }
-@media (max-width: 1020px) {
+@media (max-width: 1080px) {
   .teaching-tools .btn { font-size: .82rem; padding-inline: 11px; min-height: 37px; gap: 6px; }
-  .teaching-tools .mode-prefix { display: none; }
+  .teaching-tools .mode-prefix, .teaching-tools .exit-label { display: none; }
   .teaching-tools .btn span { text-transform: capitalize; }
-  .bar-inner { gap: 12px; }
-  nav { gap: 14px; }
+  .bar-inner, .teaching-tools { gap: 8px; }
+  nav { gap: 12px; }
 }
 @media (max-width: 900px) {
   .bar-inner, .presentation .bar-inner { height: auto; padding-top: 13px; flex-wrap: wrap; gap: 4px; }
@@ -181,7 +184,6 @@ dialog::backdrop { backdrop-filter: blur(5px); background: #030913ba; }
 @media (max-width: 490px) {
   nav { height: 62px; }
   nav a { flex-direction: column; gap: 2px; }
-  .teaching-tools .class-btn .exit-label { display: none; }
 }
 @media (max-width: 365px) {
   .brand { font-size: 1.23rem; gap: 4px; }

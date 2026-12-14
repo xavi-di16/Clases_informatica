@@ -23,7 +23,7 @@ export function RevealButton({ onReveal, label = 'Revelar respuesta' }) {
   )
 }
 
-export function Modal({ title, close, children }) {
+export function Modal({ title, close, children, className }) {
   const ref = useRef(null)
   useEffect(() => {
     const dialog = ref.current
@@ -31,7 +31,7 @@ export function Modal({ title, close, children }) {
     return () => dialog.close()
   }, [])
   return (
-    <dialog ref={ref} aria-label={title} onCancel={event => { event.preventDefault(); close() }}
+    <dialog ref={ref} className={className} aria-label={title} onCancel={event => { event.preventDefault(); close() }}
       onClick={event => { if (event.target === ref.current) close() }}>
       <div className="modal-body">
         <div className="flex items-center justify-between mb-6">
@@ -56,7 +56,7 @@ export function Loading({ error, retry }) {
 export function PresentationSteps({ index, count, select }) {
   useEffect(() => {
     function onKey(event) {
-      if (event.target.matches('input, select, textarea') || event.altKey || event.metaKey) return
+      if (event.target.closest('dialog, input, select, textarea') || event.altKey || event.metaKey) return
       if (event.key === 'ArrowRight') select((index + 1) % count)
       if (event.key === 'ArrowLeft') select((index + count - 1) % count)
     }

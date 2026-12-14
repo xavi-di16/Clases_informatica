@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CircuitBoard, Workflow, Presentation, X, Waypoints, BookOpen, GraduationCap, CircleHelp, Share2, Route } from 'lucide-react'
+import { CircuitBoard, Workflow, Presentation, X, Waypoints, BookOpen, GraduationCap, CircleHelp, Share2, Route, QrCode } from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/space-grotesk/index.css'
 import './style.css'
@@ -9,7 +9,7 @@ import { LogicGateLab } from './gates/LogicGateLab'
 import { FlowchartSimulator } from './flow/FlowchartSimulator'
 import { BridgeView } from './BridgeView'
 import { Review } from './review/Review'
-import { PracticeHome, PracticeTask, SharePractice, useProgress } from './Practice'
+import { PracticeHome, PracticeTask, PracticeQR, SharePractice, useProgress } from './Practice'
 import { LessonGuide } from './LessonGuide'
 
 const modules = {
@@ -40,7 +40,7 @@ function currentRoute() {
   return Object.hasOwn(modules, hash) || Object.hasOwn(sections, hash) ? hash : home
 }
 
-function Header({ active, presentation, setPresentation, question, setQuestion }) {
+function Header({ active, presentation, setPresentation, question, setQuestion, showQR }) {
   return (
     <header className="topbar">
       <div className="container-width bar-inner">
@@ -57,6 +57,10 @@ function Header({ active, presentation, setPresentation, question, setQuestion }
         </nav>
         {student ? <a className="btn secondary" href="#recorrido"><Route />Mi recorrido</a> :
           <div className="teaching-tools">
+            <button className="btn secondary qr-btn" aria-haspopup="dialog"
+              aria-label="Proyectar QR para estudiantes" title="Proyectar QR para estudiantes" onClick={showQR}>
+              <QrCode /><span>QR</span>
+            </button>
             <button className="btn secondary question-btn" aria-pressed={question} aria-label="Modo Pregunta"
               title="Ocultar resultados hasta tocar el signo de pregunta" onClick={() => setQuestion(!question)}>
               <CircleHelp /><span><span className="mode-prefix">Modo </span>pregunta</span>
@@ -84,6 +88,7 @@ function App() {
   const active = sections[route] ?? route
   const info = modules[active]
   const common = { presentation, question, student }
+  const showQR = () => setModal('qr')
 
   useEffect(() => {
     function changeModule() {
@@ -104,7 +109,7 @@ function App() {
 
   return (
     <div className={presentation ? 'presentation' : ''}>
-      <Header {...{ active, presentation, setPresentation, question, setQuestion }} />
+      <Header {...{ active, presentation, setPresentation, question, setQuestion, showQR }} />
       <main className="container-width">
         {info && !presentation && (
           <div className="page-title">
@@ -126,7 +131,8 @@ function App() {
         {active === 'compuertas' && <LogicGateLab {...common} combined={route === 'combinado'}
           completed={progress.compuertas} onSolve={student ? gate => complete('compuertas', gate) : undefined}
           onCombined={student ? () => complete('combinado') : undefined} />}
-        {active === 'diagramas' && <FlowchartSimulator {...common} onComplete={student ? () => complete('diagramas') : undefined} />}
+        {active === 'diagramas' && <FlowchartSimulator {...common} paused={modal !== null}
+          onComplete={student ? () => complete('diagramas') : undefined} />}
         {active === 'puente' && <BridgeView {...common} explored={progress.puente} onExplore={gate => complete('puente', gate)} />}
         {active === 'repaso' && <Review {...common} route={route}
           onTrace={() => complete('repaso')} onQuiz={() => complete('autoevaluacion')} onReset={resetQuiz} />}
@@ -134,7 +140,8 @@ function App() {
       {modal === 'guide' && <LessonGuide {...{ active, student }} close={() => setModal(null)}
         index={guidePages[active] ?? 0}
         setIndex={index => setGuidePages(previous => ({ ...previous, [active]: index }))} />}
-      {modal === 'share' && <SharePractice close={() => setModal(null)} />}
+      {modal === 'share' && <SharePractice showQR={showQR} close={() => setModal(null)} />}
+      {modal === 'qr' && <PracticeQR close={() => setModal(null)} />}
     </div>
   )
 }

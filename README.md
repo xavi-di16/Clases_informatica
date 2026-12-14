@@ -5,7 +5,8 @@ Laboratorio interactivo de compuertas lógicas, diagramas de flujo y su equivale
 ## Dar una clase o practicar
 
 - [Modo docente](https://clases-informatica.vercel.app/) abre los simuladores. **Guía docente** explica cada tema con una demostración y una pregunta con respuesta desplegable. **Modo pregunta** oculta resultados hasta tocar el signo de interrogación. **Modo clase** amplía el área de trabajo. En Compuertas y El Puente, las flechas del teclado recorren las entradas. Esc permite salir.
-- **Compartir práctica** copia el [enlace para estudiantes](https://clases-informatica.vercel.app/?modo=estudiante). Incluye seis actividades con guía, pistas y autoevaluación. El avance y las respuestas se guardan en el navegador correspondiente. Son dos vistas de la aplicación, sin cuentas ni seguimiento remoto.
+- Tocá **QR** en la barra docente, incluso en **Modo clase**, para proyectar el acceso al modo estudiante. El grupo puede escanearlo con la cámara del celular. Cerralo con **Esc** o la **X** para retomar la clase. Si proyectás desde localhost, el QR abre la versión pública de Vercel.
+- **Compartir práctica** permite proyectar el QR o copiar el [enlace para estudiantes](https://clases-informatica.vercel.app/?modo=estudiante). Incluye seis actividades con guía, pistas y autoevaluación. El avance y las respuestas se guardan en el navegador correspondiente. Son dos vistas de la aplicación, sin cuentas ni seguimiento remoto.
 - En **Compuertas**, probá los interruptores o elegí filas. En el nivel 2 seguí la señal intermedia de AND a NOT y comparala con NAND.
 - En **Diagramas de flujo**, editá los datos y avanzá paso a paso o en automático. Observá el pseudocódigo, las variables y el ejemplo de rama abierta. **Crear ejercicio** guarda una comparación numérica con ambos resultados.
 - En **El Puente**, compará cada decisión con el circuito y el código JavaScript. En **Repaso**, elegí una fila de la alarma y recorré su diagrama con uno o dos rombos.
