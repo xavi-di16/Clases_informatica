@@ -1,0 +1,57 @@
+{
+  "challenges": [
+    {
+      "gate": "AND",
+      "prompt": "Apagá el LED manteniendo la entrada A en 1.",
+      "hint": "AND necesita dos unos para encender el LED. Probá cambiar B.",
+      "a": 1, "output": 0, "initial": [1, 1]
+    },
+    {
+      "gate": "OR",
+      "prompt": "Encontrá la única combinación que apaga el LED con OR.",
+      "hint": "Incluso una sola entrada en 1 alcanza para encender el LED.",
+      "output": 0, "initial": [1, 1]
+    },
+    {
+      "gate": "NOT",
+      "prompt": "Encendé el LED usando el inversor NOT.",
+      "hint": "La salida siempre toma el valor opuesto al de A.",
+      "output": 1, "initial": [1, 0]
+    },
+    {
+      "gate": "NAND",
+      "prompt": "Conseguí que la salida de NAND sea 0.",
+      "hint": "Pensá qué entradas darían 1 con AND y después invertí la salida.",
+      "output": 0, "initial": [0, 0]
+    },
+    {
+      "gate": "NOR",
+      "prompt": "Encendé el LED de NOR cambiando las entradas.",
+      "hint": "NOR invierte la salida de OR. Buscá la combinación que apaga OR.",
+      "output": 1, "initial": [1, 1]
+    },
+    {
+      "gate": "XOR",
+      "prompt": "Encendé el LED con XOR manteniendo la entrada A en 1.",
+      "hint": "Las entradas tienen que ser diferentes.",
+      "a": 1, "output": 1, "initial": [1, 1]
+    }
+  ],
+  "flowcharts": [
+    {
+      "id": "weather", "type": "weather",
+      "title": "¿Me llevo abrigo y paraguas?"
+    },
+    {
+      "id": "age", "type": "comparison",
+      "title": "Validar acceso por edad",
+      "variable": "edad", "operator": ">=", "threshold": 18, "initial": 18,
+      "yes": "Acceso permitido", "no": "Acceso denegado"
+    },
+    {
+      "id": "password", "type": "password",
+      "title": "Validar contraseña (máximo 3 intentos)",
+      "password": "1234"
+    }
+  ]
+}
